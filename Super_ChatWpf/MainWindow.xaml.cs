@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 
 namespace Super_ChatWpf
@@ -41,5 +42,14 @@ namespace Super_ChatWpf
         {
             Application.Current.Shutdown();
         }
+
+        // Yeni mesaj gələndə siyahı aşağı sürüşür
+        private void Messages_ScrollChanged(object sender, ScrollChangedEventArgs e)
+        {
+            if (e.ExtentHeightChange != 0)
+                ((ScrollViewer)sender).ScrollToEnd();
+        }
+
+        private void Window_Closed(object sender, EventArgs e) => (DataContext as IDisposable)?.Dispose();
     }
 }

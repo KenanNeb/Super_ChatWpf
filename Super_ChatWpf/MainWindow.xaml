@@ -10,7 +10,29 @@
         Background="#36393F"
         WindowStyle="None"
         AllowsTransparency="True"
-        ResizeMode="CanResizeWithGrip">
+        ResizeMode="CanResizeWithGrip"
+        Closed="Window_Closed">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+        <Style x:Key="DarkInput" TargetType="TextBox">
+            <Setter Property="Background" Value="#40444B"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="CaretBrush" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="BlueButton" TargetType="Button">
+            <Setter Property="Background" Value="CornflowerBlue"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="16,8"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </Window.Resources>
 
     <Window.DataContext>
         <viewmodel:MainViewModel/>
@@ -27,7 +49,7 @@
             <ColumnDefinition/>
         </Grid.ColumnDefinitions>
 
-        <Border Grid.Column="2"
+        <Border Grid.ColumnSpan="2"
                 Background="#252525"
                 MouseDown="Border_MouseDown">
             
@@ -75,14 +97,92 @@
                    VerticalAlignment="Center"
                    FontWeight="Medium"
                    Foreground="Gray"
-                   Margin="8,0,0,0">
-                <ListView ItemsSource="{Binding Contacts}"
-                          Background="Transparent"
-                          BorderThickness="0"
-                          Grid.Row="1"
-                          ItemContainerStyle="{StaticResource ContactCard}"></ListView>
-            </Label>
-            
+                   Margin="8,0,0,0"/>
+
+            <ListView ItemsSource="{Binding Contacts}"
+                      SelectedItem="{Binding SelectedContact}"
+                      Background="Transparent"
+                      BorderThickness="0"
+                      Grid.Row="1"
+                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                      ItemContainerStyle="{StaticResource ContactCard}"/>
+
+            <Border Grid.Row="2" Background="#292B2F">
+                <TextBlock Text="{Binding Status}"
+                           Foreground="White"
+                           FontWeight="SemiBold"
+                           TextWrapping="Wrap"
+                           VerticalAlignment="Center"
+                           Margin="12,0"/>
+            </Border>
+        </Grid>
+
+        <Grid Grid.Row="1" Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="50"/>
+                <RowDefinition/>
+                <RowDefinition Height="60"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Text="{Binding SelectedContact.Username}"
+                   Foreground="White"
+                   FontSize="16"
+                   FontWeight="SemiBold"
+                   VerticalAlignment="Center"
+                   Margin="16,0,0,0"/>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" ScrollChanged="Messages_ScrollChanged">
+                <ItemsControl ItemsSource="{Binding SelectedContact.Messages}" Margin="16,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="0,6">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Name="Author" Text="{Binding Username}" Foreground="CornflowerBlue" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding TimeText}" Foreground="Gray" FontSize="10" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding Text}" Foreground="White" TextWrapping="Wrap" FontSize="14"/>
+                            </StackPanel>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsMine}" Value="True">
+                                    <Setter TargetName="Author" Property="Foreground" Value="LightGreen"/>
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <Grid Grid.Row="2" Margin="12,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox Name="MessageBoxInput"
+                         Style="{StaticResource DarkInput}"
+                         MaxLength="2000"
+                         Text="{Binding Message, UpdateSourceTrigger=PropertyChanged}">
+                    <TextBox.InputBindings>
+                        <KeyBinding Key="Enter" Command="{Binding SendCommand}"/>
+                    </TextBox.InputBindings>
+                </TextBox>
+                <Button Grid.Column="1" Margin="8,0,0,0" Content="Send"
+                        Style="{StaticResource BlueButton}" Command="{Binding SendCommand}"/>
+            </Grid>
+        </Grid>
+
+        <Grid Grid.Row="1" Grid.ColumnSpan="2"
+              Background="#36393F"
+              Visibility="{Binding IsDisconnected, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel Width="320" VerticalAlignment="Center">
+                <TextBlock Text="BunnyChat" Foreground="White" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,20"/>
+                <TextBlock Text="Username" Foreground="Gray" Margin="0,0,0,4"/>
+                <TextBox Name="UsernameInput" Style="{StaticResource DarkInput}" MaxLength="30" Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBlock Text="Server address" Foreground="Gray" Margin="0,12,0,4"/>
+                <TextBox Name="AddressInput" Style="{StaticResource DarkInput}" Text="{Binding ServerAddress, UpdateSourceTrigger=PropertyChanged}"/>
+                <Button Name="JoinButton" Content="Join" Margin="0,16,0,0" Style="{StaticResource BlueButton}" Command="{Binding JoinCommand}"/>
+                <Button Name="HostButton" Content="Host on this computer" Margin="0,8,0,0" Style="{StaticResource BlueButton}" Command="{Binding HostCommand}"/>
+                <TextBlock Text="{Binding Status}" Foreground="#F04747" TextWrapping="Wrap" TextAlignment="Center" Margin="0,16,0,0"/>
+            </StackPanel>
         </Grid>
 
     </Grid>

@@ -12,24 +12,46 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListViewItem">
-                    <Border Background="{TemplateBinding Background}"
+                    <Border Name="Card"
+                            Background="{TemplateBinding Background}"
                             Height="50"
                             CornerRadius="4"
                             Margin="8,2,8,2">
                         <StackPanel Orientation="Horizontal"
                                     Margin="10,0,0,0">
-                            <Border Width="30" Height="30"
-                                    Background="CornflowerBlue"
-                                    CornerRadius="25"></Border>
-                            <StackPanel>
-                                <Label Content="{Binding Username}"
-                                       Foreground="White"></Label>
-                                <Label Content="{Binding LastMessage}"
-                                       Foreground="Gray"
-                                       FontSize="10"></Label>
+                            <Grid Width="30" Height="30">
+                                <Border Background="CornflowerBlue"
+                                        CornerRadius="25"></Border>
+                                <Ellipse Name="OnlineDot" Width="10" Height="10" Fill="LimeGreen"
+                                         HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
+                            </Grid>
+                            <StackPanel VerticalAlignment="Center" Margin="8,0,4,0">
+                                <TextBlock Text="{Binding Username}"
+                                           Foreground="White"
+                                           TextTrimming="CharacterEllipsis"
+                                           Width="95"></TextBlock>
+                                <TextBlock Text="{Binding LastMessage}"
+                                           Foreground="Gray"
+                                           FontSize="10"
+                                           TextTrimming="CharacterEllipsis"
+                                           Width="95"></TextBlock>
                             </StackPanel>
+                            <Border Name="UnreadBadge" Background="#F04747" CornerRadius="9"
+                                    MinWidth="18" Height="18" Padding="5,0"
+                                    VerticalAlignment="Center" Visibility="Collapsed">
+                                <TextBlock Text="{Binding Unread}" Foreground="White" FontSize="11"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
                         </StackPanel>
                     </Border>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsOnline}" Value="False">
+                            <Setter TargetName="OnlineDot" Property="Fill" Value="Gray"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding HasUnread}" Value="True">
+                            <Setter TargetName="UnreadBadge" Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
